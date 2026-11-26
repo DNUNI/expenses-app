@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2a78d6">
+<title>Expenses App</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#111418; --ink2:#55595f; --muted:#868a90; --line:#e3e5e8;
+  --accent:#2a78d6; --accent-ink:#ffffff; --good:#1a7f37; --good-bg:#e6f4ea; --warn:#9a6700; --warn-bg:#fff4d6;
+  --bad:#c62828; --input:#ffffff; --chip:#eef3fb;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121314; --card:#1c1d1f; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8e88; --line:#2e2f31;
+    --accent:#3987e5; --accent-ink:#ffffff; --good:#5cc97a; --good-bg:#16301e; --warn:#e3b341; --warn-bg:#33290e;
+    --bad:#ef6b6b; --input:#242528; --chip:#1f2a3a;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:10px}
+header h1{font-size:22px;margin:0;flex:1}
+main{padding:0 16px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.month{font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 6px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer;min-height:60px}
+.row:active{opacity:.7}
+.thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--chip);flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted)}
+.grow{flex:1;min-width:0}
+.title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;margin-top:3px}
+.badge.sent{background:var(--good-bg);color:var(--good)}
+.badge.unsent{background:var(--warn-bg);color:var(--warn)}
+button,.btn{font:inherit;border:0;border-radius:12px;padding:12px 16px;min-height:48px;cursor:pointer;background:var(--chip);color:var(--ink);font-weight:600}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn-block{display:block;width:100%;margin:8px 0}
+.btn-sm{min-height:36px;padding:6px 10px;font-size:14px;border-radius:9px}
+.btn-row{display:flex;gap:8px}.btn-row>*{flex:1}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:12px 0 4px}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink)}
+textarea{min-height:70px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border-radius:0;padding:8px 2px 10px;min-height:60px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .ic{font-size:21px;line-height:1}
+nav.tabs button.on{color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.banner{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:10px;margin:8px 16px;font-size:14px}
+.note{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.preview{width:100%;max-height:340px;object-fit:contain;border-radius:10px;background:var(--chip);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;min-height:34px;font-weight:500}
+.stop{display:flex;gap:6px;align-items:center;margin:6px 0}
+.stop .n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.stop input{flex:1}
+.stop button{min-height:40px;padding:4px 10px}
+.leg{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.leg .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.leg input{width:96px;flex:none;text-align:right}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.switch{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+.switch input{width:auto;min-height:0;transform:scale(1.4)}
+.stat{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
+.stat b{font-variant-numeric:tabular-nums}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.sheet header{background:var(--bg)}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;max-width:90vw}
+.placeitem{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.placeitem span{flex:1}
+small.help{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div id="banner" class="banner hidden"></div>
+<header><h1 id="hdr">Receipts</h1></header>
+<main id="main"></main>
+<div id="sheet" class="sheet hidden"></div>
+<nav class="tabs" id="tabs">
+  <button data-tab="receipts" class="on"><span class="ic">🧾</span>Receipts</button>
+  <button data-tab="mileage"><span class="ic">🚗</span>Mileage</button>
+  <button data-tab="send"><span class="ic">📤</span>Send</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>Settings</button>
+</nav>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const gbp = n => "£" + (Number(n) || 0).toLocaleString("en-GB", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const uid = () => { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); };
+const monthLabel = d => { if (!d) return "No date"; const [y, m] = d.split("-"); return new Date(+y, +m - 1, 1).toLocaleDateString("en-GB", {month: "long", year: "numeric"}); };
+const fmtDate = d => { if (!d) return ""; const [y, m, dd] = d.split("-"); return new Date(+y, +m - 1, +dd).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); };
+const legKey = (a, b) => (String(a).trim().toLowerCase() + "|" + String(b).trim().toLowerCase());
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const CATEGORIES = ["Fuel","Parking","Tolls","Subsistence","Hotel","Train/Taxi","Materials","Tools/Equipment","Phone","Other"];
+const PAID_BY = ["Credit card","Personal card","Cash","Company card"];
+
+/* ---------- storage (IndexedDB with in-memory fallback) ---------- */
+let db = null, memoryOnly = false;
+const mem = {kv: {}, expenses: {}, trips: {}};
+function openDB() {
+  return new Promise(resolve => {
+    try {
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open("mt-expenses-app", 1);
+      req.onupgradeneeded = () => { const d = req.result; ["kv", "expenses", "trips"].forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+function idbAll(store) {
+  if (memoryOnly) return Promise.resolve(Object.values(mem[store]));
+  return new Promise(resolve => {
+    try { const r = db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => resolve(r.result || []); r.onerror = () => resolve([]); }
+    catch (e) { resolve([]); }
+  });
+}
+function idbGet(store, key) {
+  if (memoryOnly) return Promise.resolve(mem[store][key]);
+  return new Promise(resolve => {
+    try { const r = db.transaction(store).objectStore(store).get(key); r.onsuccess = () => resolve(r.result); r.onerror = () => resolve(undefined); }
+    catch (e) { resolve(undefined); }
+  });
+}
+function idbPut(store, key, val) {
+  if (memoryOnly) { mem[store][key] = val; return Promise.resolve(true); }
+  return new Promise(resolve => {
+    try { const tx = db.transaction(store, "readwrite"); tx.objectStore(store).put(val, key); tx.oncomplete = () => resolve(true); tx.onerror = () => { showBanner("Couldn't save to this phone's storage (it may be full)."); resolve(false); }; }
+    catch (e) { showBanner("Couldn't save to this phone's storage."); resolve(false); }
+  });
+}
+function idbDel(store, key) {
+  if (memoryOnly) { delete mem[store][key]; return Promise.resolve(true); }
+  return new Promise(resolve => {
+    try { const tx = db.transaction(store, "readwrite"); tx.objectStore(store).delete(key); tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); }
+    catch (e) { resolve(false); }
+  });
+}
+function showBanner(msg) { const b = $("#banner"); b.textContent = msg; b.classList.remove("hidden"); }
+
+/* ---------- state ---------- */
+const S = {
+  settings: {name: "", home: "Home", rate: 0.45, paidBy: "Credit card", vatRate: 20},
+  expenses: [], trips: [], places: ["Home"], legDistances: {}, tab: "receipts"
+};
+async function loadAll() {
+  db = await openDB();
+  if (!db) { memoryOnly = true; showBanner("Storage isn't available in this browser, so anything you add will be lost when you close it. Send to your computer before closing."); }
+  const st = await idbGet("kv", "settings"); if (st) Object.assign(S.settings, st);
+  const pl = await idbGet("kv", "places"); if (Array.isArray(pl)) S.places = pl;
+  const ld = await idbGet("kv", "legDistances"); if (ld && typeof ld === "object") S.legDistances = ld;
+  S.expenses = await idbAll("expenses");
+  S.trips = await idbAll("trips");
+}
+const saveSettings = () => idbPut("kv", "settings", S.settings);
+const savePlaces = () => Promise.all([idbPut("kv", "places", S.places), idbPut("kv", "legDistances", S.legDistances)]);
+function addPlace(name) {
+  name = String(name || "").trim(); if (!name) return;
+  if (!S.places.some(p => p.toLowerCase() === name.toLowerCase())) S.places.push(name);
+}
+
+/* ---------- navigation ---------- */
+const TITLES = {receipts: "Receipts", mileage: "Mileage", send: "Send to computer", settings: "Settings"};
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  S.tab = b.dataset.tab; render();
+});
+function render() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
+  $("#hdr").textContent = TITLES[S.tab];
+  ({receipts: renderReceipts, mileage: renderMileage, send: renderSend, settings: renderSettings})[S.tab]();
+  window.scrollTo(0, 0);
+}
+function openSheet(html) { const s = $("#sheet"); s.innerHTML = html; s.classList.remove("hidden"); s.scrollTop = 0; document.body.style.overflow = "hidden"; }
+function closeSheet() { const s = $("#sheet"); s.classList.add("hidden"); s.innerHTML = ""; document.body.style.overflow = ""; }
+function groupByMonth(items) {
+  const g = {};
+  items.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""))
+    .forEach(i => { const k = (i.date || "").slice(0, 7) || "none"; (g[k] = g[k] || []).push(i); });
+  return g;
+}
+
+/* ---------- receipts ---------- */
+function renderReceipts() {
+  const groups = groupByMonth(S.expenses);
+  let h = `<button class="btn btn-primary btn-block" id="addR">+ Add receipt</button>`;
+  if (!S.expenses.length) h += `<div class="empty">No receipts yet.<br>Tap <b>+ Add receipt</b> and take a photo while you're out.</div>`;
+  for (const k of Object.keys(groups)) {
+    const list = groups[k]; const tot = list.reduce((s, x) => s + (+x.gross || 0), 0);
+    h += `<div class="month"><span>${esc(monthLabel(list[0].date))}</span><span>${gbp(tot)}</span></div>`;
+    for (const x of list) {
+      h += `<div class="row" data-id="${esc(x.id)}">
+        ${x.receipt ? `<img class="thumb" src="${x.receipt}" alt="">` : `<div class="thumb">🧾</div>`}
+        <div class="grow"><div class="title">${esc(x.supplier || "Unnamed receipt")}</div>
+        <div class="sub">${esc(fmtDate(x.date))} · ${esc(x.category)}</div></div>
+        <div class="amt">${gbp(x.gross)}<br><span class="badge ${x.sent ? "sent" : "unsent"}">${x.sent ? "Sent" : "Not sent"}</span></div></div>`;
+    }
+  }
+  $("#main").innerHTML = h;
+  $("#addR").onclick = () => editExpense(null);
+  $("#main").querySelectorAll(".row").forEach(r => r.onclick = () => editExpense(S.expenses.find(x => x.id === r.dataset.id)));
+}
+
+function editExpense(exp) {
+  const isNew = !exp;
+  const e = exp ? Object.assign({}, exp) : {id: uid(), createdAt: new Date().toISOString(), date: today(), supplier: "", invoiceNo: "", category: "Fuel",
+    gross: "", vatRate: S.settings.vatRate, vat: "", net: "", paidBy: S.settings.paidBy, notes: "", receipt: "", sent: false};
+  const std = [20, 5, 0].includes(Number(e.vatRate));
+  openSheet(`<header><button class="btn-sm" id="xBack">‹ Back</button><h1>${isNew ? "New receipt" : "Edit receipt"}</h1></header>
+  <main style="padding-bottom:40px">
+    <div class="btn-row"><button class="btn" id="bCam">📷 Take photo</button><button class="btn" id="bGal">🖼️ Gallery</button></div>
+    <input type="file" id="fCam" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="fGal" accept="image/*" class="hidden">
+    <img id="prev" class="preview ${e.receipt ? "" : "hidden"}" src="${e.receipt || ""}" alt="Receipt photo">
+    <button class="btn btn-block ${e.receipt ? "" : "hidden"}" id="bOcr">🔍 Read receipt</button>
+    <div id="ocrMsg"></div>
+    <div class="grid2"><div><label>Date</label><input type="date" id="fDate" value="${esc(e.date)}"></div>
+      <div><label>Category</label><select id="fCat">${CATEGORIES.map(c => `<option ${c === e.category ? "selected" : ""}>${c}</option>`).join("")}</select></div></div>
+    <label>Supplier</label><input id="fSup" value="${esc(e.supplier)}" placeholder="e.g. Shell, Premier Inn">
+    <label>Invoice / receipt / transaction no.</label><input id="fInv" value="${esc(e.invoiceNo)}">
+    <label>Gross (total paid)</label><input id="fGross" type="number" inputmode="decimal" step="0.01" value="${esc(e.gross)}" placeholder="0.00">
+    <div class="grid2"><div><label>VAT rate</label><select id="fRate">
+        <option value="20" ${+e.vatRate === 20 ? "selected" : ""}>20%</option><option value="5" ${+e.vatRate === 5 ? "selected" : ""}>5%</option>
+        <option value="0" ${+e.vatRate === 0 && std ? "selected" : ""}>0% / none</option><option value="custom" ${!std ? "selected" : ""}>Custom</option></select></div>
+      <div id="custWrap" class="${std ? "hidden" : ""}"><label>Custom rate %</label><input id="fCust" type="number" inputmode="decimal" step="0.1" value="${std ? "" : esc(e.vatRate)}"></div></div>
+    <div class="grid2"><div><label>VAT</label><input id="fVat" type="number" inputmode="decimal" step="0.01" value="${esc(e.vat)}"></div>
+      <div><label>Net</label><input id="fNet" type="number" inputmode="decimal" step="0.01" value="${esc(e.net)}"></div></div>
+    <label>Paid by</label><select id="fPaid">${PAID_BY.map(p => `<option ${p === e.paidBy ? "selected" : ""}>${p}</option>`).join("")}</select>
+    <label>Notes</label><textarea id="fNotes" placeholder="What was it for?">${esc(e.notes)}</textarea>
+    <button class="btn btn-primary btn-block" id="bSave">Save receipt</button>
+    ${isNew ? "" : `<button class="btn btn-danger btn-block" id="bDel">Delete receipt</button>`}
+  </main>`);
+  const rate = () => { const v = $("#fRate").value; return v === "custom" ? (parseFloat($("#fCust").value) || 0) : +v; };
+  const fromGross = () => { const g = parseFloat($("#fGross").value); if (isNaN(g)) return; const rt = rate(); const vat = r2(g * rt / (100 + rt)); $("#fVat").value = vat.toFixed(2); $("#fNet").value = r2(g - vat).toFixed(2); };
+  const fromVat = () => { const g = parseFloat($("#fGross").value), v = parseFloat($("#fVat").value); if (!isNaN(g) && !isNaN(v)) $("#fNet").value = r2(g - v).toFixed(2); };
+  $("#fGross").oninput = fromGross; $("#fVat").oninput = fromVat; $("#fCust").oninput = fromGross;
+  $("#fRate").onchange = () => { $("#custWrap").classList.toggle("hidden", $("#fRate").value !== "custom"); fromGross(); };
+  $("#xBack").onclick = closeSheet;
+  $("#bCam").onclick = () => $("#fCam").click();
+  $("#bGal").onclick = () => $("#fGal").click();
+  const onFile = async ev => {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    try { e.receipt = await compressImage(f); $("#prev").src = e.receipt; $("#prev").classList.remove("hidden"); $("#bOcr").classList.remove("hidden"); }
+    catch (err) { toast("Couldn't read that photo. Try again."); }
+    ev.target.value = "";
+  };
+  $("#fCam").onchange = onFile; $("#fGal").onchange = onFile;
+  $("#bOcr").onclick = () => runOcr(e.receipt);
+  $("#bSave").onclick = async () => {
+    const g = parseFloat($("#fGross").value);
+    if (isNaN(g)) { toast("Enter the gross amount"); $("#fGross").focus(); return; }
+    e.date = $("#fDate").value || today(); e.category = $("#fCat").value; e.supplier = $("#fSup").value.trim(); e.invoiceNo = $("#fInv").value.trim();
+    e.gross = r2(g); e.vatRate = r2(rate());
+    const v = parseFloat($("#fVat").value); e.vat = isNaN(v) ? r2(g * e.vatRate / (100 + e.vatRate)) : r2(v);
+    const n = parseFloat($("#fNet").value); e.net = isNaN(n) ? r2(e.gross - e.vat) : r2(n);
+    e.paidBy = $("#fPaid").value; e.notes = $("#fNotes").value.trim();
+    if (!isNew) e.sent = false; // edited since last send
+    await idbPut("expenses", e.id, e);
+    const i = S.expenses.findIndex(x => x.id === e.id); if (i >= 0) S.expenses[i] = e; else S.expenses.push(e);
+    closeSheet(); render(); toast("Receipt saved");
+  };
+  if (!isNew) $("#bDel").onclick = async () => {
+    if (!confirm("Delete this receipt? This can't be undone.")) return;
+    await idbDel("expenses", e.id); S.expenses = S.expenses.filter(x => x.id !== e.id); closeSheet(); render(); toast("Deleted");
+  };
+}
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 1600; let w = img.naturalWidth, h = img.naturalHeight; const sc = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * sc); h = Math.round(h * sc);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", 0.72));
+      } catch (err) { reject(err); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    img.src = url;
+  });
+}
+
+/* ---------- OCR ---------- */
+let tessLoading = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  if (tessLoading) return tessLoading;
+  tessLoading = new Promise((resolve, reject) => {
+    const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    s.onload = () => window.Tesseract ? resolve() : reject(new Error("no lib")); s.onerror = () => { tessLoading = null; reject(new Error("load failed")); };
+    document.head.appendChild(s);
+  });
+  return tessLoading;
+}
+async function runOcr(dataUrl) {
+  const msg = $("#ocrMsg"); if (!dataUrl) return;
+  msg.innerHTML = `<div class="note">Reading receipt… this can take 10–30 seconds the first time.</div>`;
+  $("#bOcr").disabled = true;
+  try {
+    await loadTesseract();
+    const res = await Tesseract.recognize(dataUrl, "eng", {logger: m => { if (m.status === "recognizing text" && $("#ocrMsg")) $("#ocrMsg").innerHTML = `<div class="note">Reading receipt… ${Math.round((m.progress || 0) * 100)}%</div>`; }});
+    if (!$("#ocrMsg")) return;
+    const p = parseReceipt((res && res.data && res.data.text) || "");
+    const filled = [];
+    if (p.supplier && !$("#fSup").value) { $("#fSup").value = p.supplier; filled.push("supplier"); }
+    if (p.date) { $("#fDate").value = p.date; filled.push("date"); }
+    if (p.invoiceNo) { $("#fInv").value = p.invoiceNo; filled.push("receipt no."); }
+    if (p.gross != null) { $("#fGross").value = p.gross.toFixed(2); filled.push("total"); }
+    if (p.gross != null && p.vat != null) {
+      $("#fVat").value = p.vat.toFixed(2); $("#fNet").value = r2(p.gross - p.vat).toFixed(2); filled.push("VAT");
+      const net = p.gross - p.vat; const rt = net > 0 ? p.vat / net * 100 : 0;
+      if (Math.abs(rt - 20) < 1) $("#fRate").value = "20"; else if (Math.abs(rt - 5) < 1) $("#fRate").value = "5";
+      else if (p.vat === 0) $("#fRate").value = "0"; else { $("#fRate").value = "custom"; $("#custWrap").classList.remove("hidden"); $("#fCust").value = r2(rt); }
+    } else if (p.gross != null) { $("#fGross").dispatchEvent(new Event("input")); }
+    $("#ocrMsg").innerHTML = filled.length
+      ? `<div class="note warn"><b>Check these values</b> — filled in: ${filled.join(", ")}. Receipt reading isn't perfect.</div>`
+      : `<div class="note warn">Couldn't pick out the values. Please type them in.</div>`;
+  } catch (err) {
+    if ($("#ocrMsg")) $("#ocrMsg").innerHTML = `<div class="note warn">Couldn't read the receipt (you may be offline). Please type the values in.</div>`;
+  } finally { if ($("#bOcr")) $("#bOcr").disabled = false; }
+}
+function parseReceipt(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const amtRe = /(?:£\s?)?(-?\d{1,5}(?:,\d{3})*[.,]\d{2})(?!\d)/g;
+  const amounts = l => { const out = []; let m; amtRe.lastIndex = 0; while ((m = amtRe.exec(l))) out.push(parseFloat(m[1].replace(/,(?=\d{3})/g, "").replace(",", "."))); return out; };
+  const out = {supplier: "", date: "", invoiceNo: "", gross: null, vat: null};
+  out.supplier = (lines.find(l => /[A-Za-z]{3,}/.test(l)) || "").replace(/[^\w&'.\- ]/g, "").trim().slice(0, 60);
+  // gross
+  for (const l of lines) {
+    if (/(total|amount due|balance|to pay|grand)/i.test(l) && !/(sub\s?total|vat total|total vat|items?)/i.test(l)) { const a = amounts(l); if (a.length) { out.gross = Math.max(...a); } }
+  }
+  if (out.gross == null) { const all = lines.flatMap(amounts).filter(n => n > 0); if (all.length) out.gross = Math.max(...all); }
+  // VAT
+  for (const l of lines) {
+    if (/vat|tax/i.test(l) && !/(vat\s*(no|reg|number|#)|reg\.?\s*no)/i.test(l)) {
+      const a = amounts(l).filter(n => n >= 0 && (out.gross == null || n < out.gross)); if (a.length) { out.vat = a[a.length - 1]; break; }
+    }
+  }
+  // date
+  const months = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  const mk = (d, m, y) => { y = +y; if (y < 100) y += 2000; d = +d; m = +m; if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return ""; return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); };
+  for (const l of lines) {
+    let m = l.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/); if (m) { const d = mk(m[1], m[2], m[3]); if (d) { out.date = d; break; } }
+    m = l.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{2,4})\b/i);
+    if (m) { const d = mk(m[1], months[m[2].toLowerCase()], m[3]); if (d) { out.date = d; break; } }
+  }
+  // invoice / receipt number
+  for (const l of lines) {
+    const m = l.match(/\b(?:INV(?:OICE)?|RECEIPT|TRANS(?:ACTION)?|TXN|AUTH(?:ORI[SZ]ATION)?|REF(?:ERENCE)?)\b\.?\s*(?:NO\.?|NUMBER|#|CODE)?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/]{2,})/i);
+    if (m && /\d/.test(m[1])) { out.invoiceNo = m[1]; break; }
+  }
+  return out;
+}
+
+/* ---------- mileage ---------- */
+const tripRoute = t => (t.stops || []).join(" → ");
+function renderMileage() {
+  const groups = groupByMonth(S.trips); const rate = +S.settings.rate || 0;
+  let h = `<button class="btn btn-primary btn-block" id="addT">+ Add journey</button>`;
+  if (!S.trips.length) h += `<div class="empty">No journeys yet.<br>Add one with every place you visited that day.</div>`;
+  for (const k of Object.keys(groups)) {
+    const list = groups[k]; const mi = list.reduce((s, x) => s + (+x.miles || 0), 0);
+    h += `<div class="month"><span>${esc(monthLabel(list[0].date))}</span><span>${r2(mi)} mi · ${gbp(mi * rate)}</span></div>`;
+    for (const t of list) {
+      h += `<div class="row" data-id="${esc(t.id)}"><div class="thumb">🚗</div>
+        <div class="grow"><div class="title">${esc(tripRoute(t))}</div><div class="sub">${esc(fmtDate(t.date))}${t.purpose ? " · " + esc(t.purpose) : ""}</div></div>
+        <div class="amt">${r2(t.miles)} mi<br><span class="sub">${gbp(t.miles * rate)}</span><br><span class="badge ${t.sent ? "sent" : "unsent"}">${t.sent ? "Sent" : "Not sent"}</span></div></div>`;
+    }
+  }
+  $("#main").innerHTML = h;
+  $("#addT").onclick = () => editTrip(null);
+  $("#main").querySelectorAll(".row").forEach(r => r.onclick = () => editTrip(S.trips.find(x => x.id === r.dataset.id)));
+}
+function lookupLeg(a, b) {
+  if (!a || !b) return "";
+  const v = S.legDistances[legKey(a, b)]; if (v != null) return v;
+  const w = S.legDistances[legKey(b, a)]; return w != null ? w : "";
+}
+function editTrip(trip) {
+  const isNew = !trip;
+  const t = trip ? JSON.parse(JSON.stringify(trip)) : {id: uid(), createdAt: new Date().toISOString(), date: today(), purpose: "", stops: [S.settings.home || "Home", ""], legs: [], miles: 0, notes: "", sent: false};
+  let stops = t.stops.slice();
+  let ret = false;
+  if (!isNew && stops.length > 2 && stops[stops.length - 1].trim().toLowerCase() === stops[0].trim().toLowerCase()) { ret = true; stops = stops.slice(0, -1); }
+  const legMiles = {}; (t.legs || []).forEach(l => legMiles[legKey(l.from, l.to)] = l.miles);
+  let focusIdx = stops.length - 1;
+  openSheet(`<header><button class="btn-sm" id="xBack">‹ Back</button><h1>${isNew ? "New journey" : "Edit journey"}</h1></header>
+  <main style="padding-bottom:40px">
+    <div class="grid2"><div><label>Date</label><input type="date" id="tDate" value="${esc(t.date)}"></div>
+    <div><label>Purpose</label><input id="tPurp" value="${esc(t.purpose)}" placeholder="e.g. Site visit"></div></div>
+    <label>Stops, in order</label><div id="stops"></div>
+    <button class="btn btn-sm" id="addStop">+ Add stop</button>
+    <div class="chips" id="chips"></div>
+    <div class="switch"><span>Return to start</span><input type="checkbox" id="tRet" ${ret ? "checked" : ""}></div>
+    <button class="btn btn-block" id="maps">🗺️ Open route in Google Maps</button>
+    <label>Miles per leg</label><div id="legs"></div>
+    <div class="total"><span>Total</span><span id="tTot"></span></div>
+    <label>Notes</label><textarea id="tNotes">${esc(t.notes)}</textarea>
+    <button class="btn btn-primary btn-block" id="tSave">Save journey</button>
+    ${isNew ? "" : `<button class="btn btn-danger btn-block" id="tDel">Delete journey</button>`}
+  </main>`);
+  const fullStops = () => { const s = stops.map(x => x.trim()).filter(Boolean); if ($("#tRet").checked && s.length > 1 && s[s.length - 1].toLowerCase() !== s[0].toLowerCase()) s.push(s[0]); return s; };
+  const drawStops = () => {
+    $("#stops").innerHTML = stops.map((s, i) => `<div class="stop"><span class="n">${i + 1}</span>
+      <input data-i="${i}" value="${esc(s)}" placeholder="${i === 0 ? "Start" : "Next place"}" list="placeList">
+      <button class="btn-sm" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+      <button class="btn-sm" data-dn="${i}" ${i === stops.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+      <button class="btn-sm" data-rm="${i}" ${stops.length <= 2 ? "disabled" : ""} aria-label="Remove">✕</button></div>`).join("")
+      + `<datalist id="placeList">${S.places.map(p => `<option value="${esc(p)}">`).join("")}</datalist>`;
+    $("#stops").querySelectorAll("input").forEach(inp => {
+      inp.onfocus = () => { focusIdx = +inp.dataset.i; };
+      inp.oninput = () => { stops[+inp.dataset.i] = inp.value; drawLegs(); };
+    });
+    $("#stops").querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const i = +b.dataset.up; [stops[i - 1], stops[i]] = [stops[i], stops[i - 1]]; drawStops(); drawLegs(); });
+    $("#stops").querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { const i = +b.dataset.dn; [stops[i + 1], stops[i]] = [stops[i], stops[i + 1]]; drawStops(); drawLegs(); });
+    $("#stops").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { stops.splice(+b.dataset.rm, 1); focusIdx = Math.min(focusIdx, stops.length - 1); drawStops(); drawLegs(); });
+    $("#chips").innerHTML = S.places.length ? `<small class="help" style="width:100%">Tap a saved place to fill the selected stop:</small>` + S.places.map(p => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join("") : "";
+    $("#chips").querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+      let i = stops.findIndex((s, k) => k >= focusIdx && !s.trim()); if (i < 0) i = stops.findIndex(s => !s.trim());
+      if (i < 0) { stops.push(""); i = stops.length - 1; }
+      stops[i] = b.dataset.p; focusIdx = i + 1 < stops.length ? i + 1 : i; drawStops(); drawLegs();
+    });
+  };
+  const drawLegs = () => {
+    const fs = fullStops(); let h = "";
+    for (let i = 0; i < fs.length - 1; i++) {
+      const k = legKey(fs[i], fs[i + 1]); let v = legMiles[k]; if (v == null || v === "") v = lookupLeg(fs[i], fs[i + 1]);
+      legMiles[k] = v;
+      h += `<div class="leg"><span class="lbl">${esc(fs[i])} → ${esc(fs[i + 1])}</span><input type="number" inputmode="decimal" step="0.1" data-k="${esc(k)}" value="${v === "" ? "" : esc(v)}" placeholder="miles"></div>`;
+    }
+    $("#legs").innerHTML = h || `<small class="help">Add at least two stops.</small>`;
+    $("#legs").querySelectorAll("input").forEach(inp => inp.oninput = () => { legMiles[inp.dataset.k] = inp.value; total(); });
+    total();
+  };
+  const total = () => {
+    const fs = fullStops(); let m = 0;
+    for (let i = 0; i < fs.length - 1; i++) m += parseFloat(legMiles[legKey(fs[i], fs[i + 1])]) || 0;
+    $("#tTot").textContent = `${r2(m)} mi · ${gbp(m * (+S.settings.rate || 0))}`; return r2(m);
+  };
+  $("#tRet").onchange = drawLegs;
+  $("#addStop").onclick = () => { stops.push(""); focusIdx = stops.length - 1; drawStops(); drawLegs(); const ins = $("#stops").querySelectorAll("input"); ins[ins.length - 1].focus(); };
+  $("#maps").onclick = () => {
+    const fs = fullStops(); if (fs.length < 2) { toast("Add at least two stops"); return; }
+    let u = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + encodeURIComponent(fs[0]) + "&destination=" + encodeURIComponent(fs[fs.length - 1]);
+    const wp = fs.slice(1, -1); if (wp.length) u += "&waypoints=" + encodeURIComponent(wp.join("|"));
+    window.open(u, "_blank", "noopener");
+  };
+  $("#xBack").onclick = closeSheet;
+  $("#tSave").onclick = async () => {
+    const fs = fullStops(); if (fs.length < 2) { toast("Add at least two stops"); return; }
+    const legs = []; let missing = false;
+    for (let i = 0; i < fs.length - 1; i++) { const v = parseFloat(legMiles[legKey(fs[i], fs[i + 1])]); if (isNaN(v)) missing = true; legs.push({from: fs[i], to: fs[i + 1], miles: r2(isNaN(v) ? 0 : v)}); }
+    if (missing && !confirm("Some legs have no miles. Save anyway?")) return;
+    t.date = $("#tDate").value || today(); t.purpose = $("#tPurp").value.trim(); t.notes = $("#tNotes").value.trim();
+    t.stops = fs; t.legs = legs; t.miles = r2(legs.reduce((s, l) => s + l.miles, 0));
+    if (!isNew) t.sent = false;
+    legs.forEach(l => { if (l.miles > 0) S.legDistances[legKey(l.from, l.to)] = l.miles; });
+    fs.forEach(addPlace);
+    await savePlaces(); await idbPut("trips", t.id, t);
+    const i = S.trips.findIndex(x => x.id === t.id); if (i >= 0) S.trips[i] = t; else S.trips.push(t);
+    closeSheet(); render(); toast("Journey saved");
+  };
+  if (!isNew) $("#tDel").onclick = async () => {
+    if (!confirm("Delete this journey? This can't be undone.")) return;
+    await idbDel("trips", t.id); S.trips = S.trips.filter(x => x.id !== t.id); closeSheet(); render(); toast("Deleted");
+  };
+  drawStops(); drawLegs();
+}
+
+/* ---------- send to computer ---------- */
+function buildExport(all) {
+  const ex = S.expenses.filter(x => all || !x.sent), tr = S.trips.filter(x => all || !x.sent);
+  const strip = o => { const c = Object.assign({}, o); delete c.sent; return c; };
+  return {
+    data: {
+      app: "money-tracker-expenses", version: 1, exportedAt: new Date().toISOString(), claimant: S.settings.name || "",
+      expenses: ex.map(x => { const c = strip(x); return {id: c.id, createdAt: c.createdAt, date: c.date, supplier: c.supplier || "", invoiceNo: c.invoiceNo || "", category: c.category,
+        gross: r2(c.gross), vatRate: r2(c.vatRate), vat: r2(c.vat), net: r2(c.net), paidBy: c.paidBy, notes: c.notes || "", receipt: c.receipt || ""}; }),
+      trips: tr.map(x => { const c = strip(x); return {id: c.id, createdAt: c.createdAt, date: c.date, purpose: c.purpose || "", stops: c.stops.slice(),
+        legs: c.legs.map(l => ({from: l.from, to: l.to, miles: r2(l.miles)})), miles: r2(c.miles), notes: c.notes || ""}; }),
+      places: S.places.slice(), legDistances: Object.assign({}, S.legDistances)
+    }, ex, tr
+  };
+}
+function renderSend() {
+  const ue = S.expenses.filter(x => !x.sent), ut = S.trips.filter(x => !x.sent);
+  const ug = ue.reduce((s, x) => s + (+x.gross || 0), 0), um = ut.reduce((s, x) => s + (+x.miles || 0), 0);
+  $("#main").innerHTML = `
+    <div class="card"><div class="stat"><span>Receipts not sent</span><b>${ue.length} · ${gbp(ug)}</b></div>
+      <div class="stat"><span>Journeys not sent</span><b>${ut.length} · ${r2(um)} mi</b></div>
+      <div class="stat"><span>Everything on this phone</span><b>${S.expenses.length} receipts · ${S.trips.length} journeys</b></div></div>
+    <button class="btn btn-primary btn-block" id="sUn" ${ue.length + ut.length ? "" : "disabled"}>📤 Send unsent</button>
+    <button class="btn btn-block" id="sAll" ${S.expenses.length + S.trips.length ? "" : "disabled"}>Send everything</button>
+    <div class="note">This makes one file with your receipts (photos included) and journeys. Send it to yourself — email, OneDrive, WhatsApp — then in <b>Money Tracker</b> on your computer choose <b>Receipts → Import from phone</b>. Sending the same item twice won't create duplicates.</div>
+    <div id="confirmSent"></div>
+    <div class="card"><b>Import places from computer</b><p class="sub" style="white-space:normal">Load your saved places and known distances from a file exported by Money Tracker.</p>
+      <button class="btn btn-block" id="impBtn">Choose file…</button><input type="file" id="impFile" accept=".json,application/json" class="hidden"></div>`;
+  $("#sUn").onclick = () => doSend(false);
+  $("#sAll").onclick = () => doSend(true);
+  $("#impBtn").onclick = () => $("#impFile").click();
+  $("#impFile").onchange = async ev => {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()); let np = 0, nd = 0;
+      (Array.isArray(j.places) ? j.places : []).forEach(p => { const before = S.places.length; addPlace(p); if (S.places.length > before) np++; });
+      if (j.legDistances && typeof j.legDistances === "object") for (const [k, v] of Object.entries(j.legDistances)) { const n = parseFloat(v); if (!isNaN(n) && S.legDistances[k] == null) { S.legDistances[k.toLowerCase()] = r2(n); nd++; } }
+      await savePlaces(); toast(`Added ${np} places and ${nd} distances`);
+    } catch (e) { toast("That file couldn't be read"); }
+    ev.target.value = "";
+  };
+}
+async function doSend(all) {
+  const {data, ex, tr} = buildExport(all);
+  if (!ex.length && !tr.length) { toast("Nothing to send"); return; }
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const name = `expenses-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mtexp.json`;
+  const json = JSON.stringify(data);
+  let shared = false;
+  try {
+    const file = new File([json], name, {type: "application/json"});
+    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: "Expenses export"}); shared = true; }
+  } catch (e) { if (e && e.name === "AbortError") { toast("Sending cancelled"); return; } }
+  if (!shared) {
+    try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], {type: "application/json"})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+    catch (e) { toast("Couldn't create the file"); return; }
+  }
+  const box = $("#confirmSent"); if (!box) return;
+  box.innerHTML = `<div class="card"><b>Did it send OK?</b><p class="sub" style="white-space:normal">${ex.length} receipts and ${tr.length} journeys in <i>${esc(name)}</i>.</p>
+    <div class="btn-row"><button class="btn btn-primary" id="yesSent">Mark these as sent</button><button class="btn" id="noSent">Not yet</button></div></div>`;
+  $("#noSent").onclick = () => { box.innerHTML = ""; };
+  $("#yesSent").onclick = async () => {
+    const ids = new Set(ex.map(x => x.id).concat(tr.map(x => x.id)));
+    for (const x of S.expenses) if (ids.has(x.id)) { x.sent = true; await idbPut("expenses", x.id, x); }
+    for (const x of S.trips) if (ids.has(x.id)) { x.sent = true; await idbPut("trips", x.id, x); }
+    toast("Marked as sent"); renderSend();
+  };
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  const st = S.settings;
+  $("#main").innerHTML = `
+    <div class="card">
+      <label>Your name (shown on claims)</label><input id="sName" value="${esc(st.name)}">
+      <label>Home / usual start place</label><input id="sHome" value="${esc(st.home)}">
+      <div class="grid2"><div><label>Mileage rate (£ per mile)</label><input id="sRate" type="number" inputmode="decimal" step="0.01" value="${esc(st.rate)}"></div>
+      <div><label>Default VAT rate</label><select id="sVat">${[20, 5, 0].map(v => `<option value="${v}" ${+st.vatRate === v ? "selected" : ""}>${v}%</option>`).join("")}</select></div></div>
+      <small class="help">HMRC rate for your own car is 45p for the first 10,000 business miles a tax year, then 25p.</small>
+      <label>Default "paid by"</label><select id="sPaid">${PAID_BY.map(p => `<option ${p === st.paidBy ? "selected" : ""}>${p}</option>`).join("")}</select>
+    </div>
+    <div class="card"><b>Saved places</b>
+      <div id="plist"></div>
+      <div class="btn-row" style="margin-top:8px"><input id="newPlace" placeholder="Add a place, e.g. Head office"><button class="btn" id="addPlace" style="flex:0 0 auto">Add</button></div>
+      <small class="help">${Object.keys(S.legDistances).length} remembered distances between places.</small>
+    </div>
+    <div class="card"><b>How to install on your phone</b>
+      <p class="sub" style="white-space:normal"><b>iPhone (Safari):</b> tap Share <span aria-hidden="true">⬆️</span> → <b>Add to Home Screen</b>.<br>
+      <b>Android (Chrome):</b> tap ⋮ → <b>Add to Home screen</b> or <b>Install app</b>.<br>
+      It then opens like an app and works with no signal. Your receipts stay on this phone until you send them.</p></div>
+    <p class="sub" style="text-align:center">Theme follows your phone's light/dark setting.</p>`;
+  const saveSt = () => { st.name = $("#sName").value.trim(); st.home = $("#sHome").value.trim() || "Home"; st.rate = parseFloat($("#sRate").value) || 0; st.vatRate = +$("#sVat").value; st.paidBy = $("#sPaid").value; addPlace(st.home); saveSettings(); savePlaces(); };
+  ["sName", "sHome", "sRate", "sVat", "sPaid"].forEach(id => $("#" + id).onchange = () => { saveSt(); drawPlaces(); toast("Saved"); });
+  const drawPlaces = () => {
+    $("#plist").innerHTML = S.places.length ? S.places.map((p, i) => `<div class="placeitem"><span>${esc(p)}</span><button class="btn-sm" data-i="${i}" aria-label="Remove ${esc(p)}">✕</button></div>`).join("") : `<p class="sub">None yet.</p>`;
+    $("#plist").querySelectorAll("[data-i]").forEach(b => b.onclick = async () => { S.places.splice(+b.dataset.i, 1); await savePlaces(); drawPlaces(); });
+  };
+  $("#addPlace").onclick = async () => { const v = $("#newPlace").value.trim(); if (!v) return; addPlace(v); $("#newPlace").value = ""; await savePlaces(); drawPlaces(); };
+  drawPlaces();
+}
+
+/* ---------- start ---------- */
+loadAll().then(render).catch(() => { memoryOnly = true; showBanner("Storage failed to load; changes won't be kept."); render(); });
+</script>
+</body>
+</html>
