@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potwise – back from your bank</title>
+<style>
+:root{--bg:#f4f5f7;--surface:#fff;--text:#14161a;--muted:#545a64;--accent:#2a78d6;--border:#e3e6eb}
+@media (prefers-color-scheme:dark){:root{--bg:#121314;--surface:#1b1c1e;--text:#f0efec;--muted:#c3c2b7;--accent:#3987e5;--border:#2e3034}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,Arial,sans-serif;display:flex;justify-content:center;padding:48px 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;max-width:520px;width:100%}
+code{display:block;word-break:break-all;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.muted{color:var(--muted);font-size:14px}
+</style></head><body><div class="card" id="c"></div>
+<script>
+// The bank sends you here after you approve access. This page passes the one-time code to the
+// Potwise bank helper running on your own computer. Nothing is stored or sent anywhere else.
+const q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error');
+const c = document.getElementById('c'); const esc = s => String(s || '').replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+if (err) c.innerHTML = `<h2>Not connected</h2><p>${esc(q.get('error_description') || err)}</p><p>Close this tab and try again in Potwise.</p>`;
+else if (code) {
+  c.innerHTML = `<h2>Nearly done…</h2><p>Passing you back to Potwise.</p><p class="muted">If nothing happens, make sure “Start bank helper” is running, or copy this code into Potwise:</p><code id="k">${esc(code)}</code><button onclick="navigator.clipboard.writeText(document.getElementById('k').textContent);this.textContent='Copied'">Copy code</button>`;
+  setTimeout(() => { location.href = 'http://localhost:8790/return' + location.search; }, 600);
+} else c.innerHTML = '<h2>Potwise</h2><p>This page is used when connecting a bank in Potwise. You can close it.</p>';
+</script></body></html>
