@@ -1,11 +1,5 @@
-# Expenses App
+﻿# Potwise Go
 
-A free phone app for logging work receipts and business mileage on the road.
+The phone companion to Potwise: snap work receipts and log mileage on the road, then send them to Potwise on your computer.
 
-- Photograph receipts; it reads supplier, date, invoice number, total and VAT for you to check.
-- Log journeys with any number of stops; distances you've driven before fill in automatically.
-- "Send to computer" creates one file you import into the Money Tracker desktop app to build expense claims.
-
-Everything is stored only on your own phone. Nothing is uploaded anywhere.
-
-**Install:** open the link on your phone, then iPhone Safari → Share → Add to Home Screen, or Android Chrome → ⋮ → Add to Home screen.
+No accounts, no servers - everything stays on your own phone. Open https://dnuni.github.io/expenses-app/ and add it to your home screen.

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Expenses">
+<meta name="apple-mobile-web-app-title" content="Potwise Go">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2a78d6">
-<title>Expenses App</title>
+<title>Potwise Go</title>
 <style>
 :root{
   --bg:#f4f5f7; --card:#ffffff; --ink:#111418; --ink2:#55595f; --muted:#868a90; --line:#e3e5e8;
@@ -512,9 +512,9 @@ function renderSend() {
       <div class="stat"><span>Everything on this phone</span><b>${S.expenses.length} receipts · ${S.trips.length} journeys</b></div></div>
     <button class="btn btn-primary btn-block" id="sUn" ${ue.length + ut.length ? "" : "disabled"}>📤 Send unsent</button>
     <button class="btn btn-block" id="sAll" ${S.expenses.length + S.trips.length ? "" : "disabled"}>Send everything</button>
-    <div class="note">This makes one file with your receipts (photos included) and journeys. Send it to yourself — email, OneDrive, WhatsApp — then in <b>Money Tracker</b> on your computer choose <b>Receipts → Import from phone</b>. Sending the same item twice won't create duplicates.</div>
+    <div class="note">This makes one file with your receipts (photos included) and journeys. Send it to yourself — email, OneDrive, WhatsApp — then in <b>Potwise</b> on your computer choose <b>Receipts → Import from phone</b>. Sending the same item twice won't create duplicates.</div>
     <div id="confirmSent"></div>
-    <div class="card"><b>Import places from computer</b><p class="sub" style="white-space:normal">Load your saved places and known distances from a file exported by Money Tracker.</p>
+    <div class="card"><b>Import places from computer</b><p class="sub" style="white-space:normal">Load your saved places and known distances from a file exported by Potwise on your computer.</p>
       <button class="btn btn-block" id="impBtn">Choose file…</button><input type="file" id="impFile" accept=".json,application/json" class="hidden"></div>`;
   $("#sUn").onclick = () => doSend(false);
   $("#sAll").onclick = () => doSend(true);
@@ -539,7 +539,7 @@ async function doSend(all) {
   let shared = false;
   try {
     const file = new File([json], name, {type: "application/json"});
-    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: "Expenses export"}); shared = true; }
+    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: "Potwise Go export"}); shared = true; }
   } catch (e) { if (e && e.name === "AbortError") { toast("Sending cancelled"); return; } }
   if (!shared) {
     try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], {type: "application/json"})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -562,7 +562,7 @@ function renderSettings() {
   const st = S.settings;
   $("#main").innerHTML = `
     <div class="card">
-      <label>Your name (shown on claims)</label><input id="sName" value="${esc(st.name)}">
+      <label>Your name – use the same name as in Potwise on the computer, so it goes on your claims</label><input id="sName" value="${esc(st.name)}">
       <label>Home / usual start place</label><input id="sHome" value="${esc(st.home)}">
       <div class="grid2"><div><label>Mileage rate (£ per mile)</label><input id="sRate" type="number" inputmode="decimal" step="0.01" value="${esc(st.rate)}"></div>
       <div><label>Default VAT rate</label><select id="sVat">${[20, 5, 0].map(v => `<option value="${v}" ${+st.vatRate === v ? "selected" : ""}>${v}%</option>`).join("")}</select></div></div>
